@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FORT</title>
+
+  <!-- Ícone na Área de Trabalho / Tela Inicial (iPhone, Android e Navegadores) -->
+  <link rel="icon" type="image/jpeg" href="./icone.jpg" />
+  <link rel="shortcut icon" type="image/jpeg" href="./icone.jpg" />
+  <link rel="apple-touch-icon" href="./icone.jpg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icone.jpg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FORT" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#111315" />
+
+  <!-- Tailwind CSS & Google Fonts (Bebas Neue + Inter) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Bebas Neue"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            bg: '#111315',
+            card: '#1A1D21',
+            border: '#2A2E33',
+            accent: '#FFD600',
+            textMain: '#F5F7FA',
+            textMuted: '#9BA3AE',
+            ok: '#10B981',
+            warn: '#F59E0B',
+            danger: '#EF4444',
+            info: '#3B82F6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0B0D0F;
+      color: #F5F7FA;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .thin-scroll::-webkit-scrollbar { width: 4px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #2A2E33; border-radius: 9999px; }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+
+  <!-- APP SHELL MOBILE-FIRST (max-w-[480px], 100dvh, sem rolagem externa) -->
+  <div id="appShell" class="w-full max-w-[480px] h-[100dvh] bg-bg flex flex-col overflow-hidden sm:border-x sm:border-border shadow-2xl relative">
+
+    <!-- HEADER COMPACTO FIXO -->
+    <header class="shrink-0 py-2.5 px-3.5 bg-card/95 backdrop-blur border-b border-border flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <!-- Ícone ./icone.jpg com fallback elegante para badge amarelo "F" -->
+        <div class="w-9 h-9 rounded-xl overflow-hidden border border-accent/40 bg-accent flex items-center justify-center shrink-0 relative shadow-sm">
+          <img src="./icone.jpg" alt="FORT"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div style="display:none;" class="w-full h-full bg-accent text-bg font-display text-2xl leading-none items-center justify-center pt-0.5">
+            F
+          </div>
+        </div>
+        <div class="leading-none">
+          <h1 class="font-display text-2xl tracking-wider uppercase text-textMain leading-none">FORT</h1>
+          <p class="text-[10px] text-textMuted font-medium mt-0.5">Força para Corrida · Hevy</p>
+        </div>
+      </div>
+
+      <button id="headerApiBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-bg border border-border text-[11px] font-semibold hover:border-accent/50 transition">
+        <span id="headerApiDot" class="w-2 h-2 rounded-full bg-danger"></span>
+        <span id="headerApiText" class="text-textMuted">Hevy API</span>
+      </button>
+    </header>
+
+    <!-- ÁREA CENTRAL COM SCROLL INTERNO SUAVE -->
+    <main class="flex-1 overflow-y-auto thin-scroll relative">
+
+      <!-- ================================================================
+           ABA 1: PLANEJAR
+      ================================================================ -->
+      <section id="tab-planejar" class="tab-panel p-3 space-y-2.5">
+
+        <!-- Fase da Periodização + Toggles + Volume -->
+        <div class="bg-card border border-border rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-textMuted">Fase da Planilha de Corrida</span>
+            <span id="phaseSummaryTag" class="text-[10px] font-bold text-accent"></span>
+          </div>
+
+          <!-- 4 Botões Segmentados (2x2) -->
+          <div id="phaseGrid" class="grid grid-cols-2 gap-1.5">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Toggles Compactos (Deload + Hard Days Hard) -->
+          <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-border/70">
+            <label class="flex items-center justify-between gap-1.5 bg-bg border border-border rounded-xl px-2.5 py-1.5 cursor-pointer select-none">
+              <div class="min-w-0">
+                <span class="block text-[11px] font-bold text-warn leading-tight">Semana Deload</span>
+                <span class="block text-[9px] text-textMuted leading-tight">-40% a 50% vol.</span>
+              </div>
+              <div class="relative shrink-0">
+                <input type="checkbox" id="toggleDeload" class="sr-only peer" />
+                <div class="w-8 h-4 bg-card border border-border rounded-full peer peer-checked:bg-warn transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-3 h-3 bg-white rounded-full transition-transform peer-checked:translate-x-4"></div>
+              </div>
+            </label>
+
+            <label class="flex items-center justify-between gap-1.5 bg-bg border border-border rounded-xl px-2.5 py-1.5 cursor-pointer select-none">
+              <div class="min-w-0">
+                <span class="block text-[11px] font-bold text-accent leading-tight">Hard Days Hard</span>
+                <span class="block text-[9px] text-textMuted leading-tight">Forte + Perna (6h+)</span>
+              </div>
+              <div class="relative shrink-0">
+                <input type="checkbox" id="toggleHardDays" class="sr-only peer" />
+                <div class="w-8 h-4 bg-card border border-border rounded-full peer peer-checked:bg-accent transition-colors"></div>
+                <div class="absolute left-0.5 top-0.5 w-3 h-3 bg-white rounded-full transition-transform peer-checked:translate-x-4"></div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Seletor de Volume / Duração da Sessão -->
+          <div class="pt-1 border-t border-border/70 space-y-1.5">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-textMuted">Volume / Duração da Sessão</span>
+            <div id="volumeSelector" class="grid grid-cols-3 gap-1.5">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade Semanal Compacta (Seg a Dom) -->
+        <div class="bg-card border border-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-textMuted">Grade Semanal (Corrida × Academia)</span>
+            <button id="btnResetPreset" type="button" class="text-[10px] font-semibold text-textMuted hover:text-accent transition">
+              Resetar
+            </button>
+          </div>
+
+          <div id="weekGrid" class="space-y-1">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Resumo em Tempo Real + Alerta Discreto de Conflito -->
+          <div id="liveSummaryBar" class="pt-1.5 border-t border-border/70 flex items-center justify-between text-[11px]">
+            <!-- Renderizado via JS -->
+          </div>
+          <div id="conflictAlert" class="hidden text-[10px] text-warn bg-warn/10 border border-warn/30 rounded-xl px-2.5 py-1.5 leading-snug"></div>
+        </div>
+
+        <!-- Botão Principal Amarelo -->
+        <button id="btnGenerateWorkouts" type="button"
+          class="w-full py-3 px-4 rounded-2xl bg-accent hover:bg-accent/90 active:scale-[0.98] text-bg font-display text-xl tracking-wider uppercase shadow-lg shadow-accent/15 transition flex items-center justify-center gap-2">
+          <span>⚡ GERAR TREINOS DA SEMANA</span>
+        </button>
+
+      </section>
+
+      <!-- ================================================================
+           ABA 2: TREINOS
+      ================================================================ -->
+      <section id="tab-treinos" class="tab-panel hidden flex-col h-full">
+        <!-- Barra Horizontal Rolável de Dias Gerados -->
+        <div id="dayTabsBar" class="shrink-0 px-3 pt-2.5 pb-2 bg-bg/95 border-b border-border flex gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Conteúdo do Treino Selecionado -->
+        <div id="activeWorkoutView" class="p-3 space-y-2.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- ================================================================
+           ABA 3: CIÊNCIA
+      ================================================================ -->
+      <section id="tab-ciencia" class="tab-panel hidden p-3 space-y-2.5">
+        <div class="bg-card border border-border rounded-2xl p-3 space-y-2">
+          <h2 class="font-display text-xl tracking-wide uppercase text-accent leading-none">Ciência Aplicada à Corrida</h2>
+
+          <div class="space-y-2 text-[11px] text-textMuted leading-relaxed">
+            <div class="p-2.5 rounded-xl bg-bg border border-border">
+              <strong class="text-textMain block mb-0.5">1. Economia de Corrida (+2% a 8%)</strong>
+              <span><em>Llanos-Lagos et al. (2024, Sports Medicine)</em>: combinar força máxima (baixas reps, carga alta) e pliometria melhora significativamente a economia de corrida e a rigidez músculo-tendínea sem ganho excessivo de peso.</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-bg border border-border">
+              <strong class="text-textMain block mb-0.5">2. Protocolo 4×4 de Força Máxima</strong>
+              <span><em>Støren et al. (2008, MSSE)</em>: 4 séries de 4RM em compostos de membros inferiores elevaram em 5% a economia de corrida e em 21% o tempo até exaustão na velocidade aeróbia máxima (vVO2max).</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-bg border border-border">
+              <strong class="text-textMain block mb-0.5">3. Prevenção de Isquiotibiais (-51% lesões)</strong>
+              <span><em>Van Dyk et al. (2019, BJSM)</em>: o fortalecimento excêntrico (<strong>Flexão Nórdica</strong> e <strong>Stiff Unilateral</strong>) reduz em até 51% as lesões de posteriores em corredores.</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-bg border border-border">
+              <strong class="text-textMain block mb-0.5">4. Papel do Sóleo e Unilaterais</strong>
+              <span>Na fase de apoio da corrida, o <strong>Sóleo</strong> (<em>Panturrilha Sentado</em>) absorve 6–8× o peso corporal. Exercícios unilaterais (<strong>Afundo</strong> e <strong>Subida no Banco</strong>) corrigem assimetrias e estabilizam a pelve.</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-bg border border-border">
+              <strong class="text-textMain block mb-0.5">5. Efeito de Interferência &amp; Hard Days Hard</strong>
+              <span>Separar Inferiores A e B por 48h+ otimiza a recuperação tendínea. No modo <strong>Hard Days Hard</strong>, corrida forte (manhã) + força (tarde, 6h+ depois) concentra o estresse para manter dias leves 100% regenerativos.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explorador do Banco de Exercícios -->
+        <div id="scienceCategoryPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="scienceExerciseList" class="space-y-1.5 pb-2"></div>
+      </section>
+
+      <!-- ================================================================
+           ABA 4: HEVY API
+      ================================================================ -->
+      <section id="tab-api" class="tab-panel hidden p-3 space-y-2.5">
+        <div class="bg-card border border-border rounded-2xl p-3.5 space-y-3">
+          <div>
+            <h2 class="font-display text-xl tracking-wide uppercase leading-none">Integração Hevy Pro</h2>
+            <p class="text-[11px] text-textMuted mt-1 leading-relaxed">
+              Gere sua API Key em <a href="https://hevy.com/settings?developer" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold">hevy.com/settings?developer</a> e sincronize sua biblioteca para enviar rotinas do <strong>FORT</strong> direto para o Hevy.
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label for="inputApiKey" class="block text-[11px] font-semibold text-textMuted mb-1">API Key Hevy Pro</label>
+              <input id="inputApiKey" type="password" placeholder="Cole sua api-key aqui..."
+                class="w-full px-3 py-2.5 rounded-xl bg-bg border border-border text-xs text-textMain focus:outline-none focus:border-accent" />
+            </div>
+
+            <div>
+              <label for="inputCorsProxy" class="block text-[11px] font-semibold text-textMuted mb-1">Proxy CORS (Opcional — se o navegador bloquear)</label>
+              <input id="inputCorsProxy" type="url" placeholder="Ex: https://corsproxy.io/?"
+                class="w-full px-3 py-2.5 rounded-xl bg-bg border border-border text-xs text-textMain focus:outline-none focus:border-accent" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnTestApi" type="button"
+              class="py-2.5 px-3 rounded-xl bg-bg hover:bg-border/60 border border-border text-xs font-bold transition">
+              Testar Conexão
+            </button>
+            <button id="btnSyncHevy" type="button"
+              class="py-2.5 px-3 rounded-xl bg-accent hover:bg-accent/90 text-bg text-xs font-extrabold transition">
+              Sincronizar Biblioteca Hevy
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-card border border-border rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-textMain">Exercícios Vinculados</span>
+            <span id="apiMappedCount" class="font-display text-lg text-accent tracking-wide">0 / 0</span>
+          </div>
+          <p id="apiSyncLog" class="text-[11px] text-textMuted leading-relaxed">
+            Nenhuma sincronização realizada. Os IDs oficiais do Hevy ficam salvos localmente no seu aparelho.
+          </p>
+          <div id="apiMappedList" class="max-h-52 overflow-y-auto thin-scroll space-y-1 pt-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA (4 ABAS) -->
+    <nav class="shrink-0 h-16 bg-card/95 backdrop-blur border-t border-border grid grid-cols-4 px-1">
+      <button type="button" data-tab="planejar" class="nav-btn flex flex-col items-center justify-center gap-1 text-accent transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[10px] font-bold">Planejar</span>
+      </button>
+
+      <button type="button" data-tab="treinos" class="nav-btn flex flex-col items-center justify-center gap-1 text-textMuted hover:text-textMain transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span class="text-[10px] font-bold">Treinos</span>
+        <span id="navWorkoutBadge" class="hidden absolute top-2 right-5 w-4 h-4 rounded-full bg-accent text-bg text-[9px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+
+      <button type="button" data-tab="ciencia" class="nav-btn flex flex-col items-center justify-center gap-1 text-textMuted hover:text-textMain transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="text-[10px] font-bold">Ciência</span>
+      </button>
+
+      <button type="button" data-tab="api" class="nav-btn flex flex-col items-center justify-center gap-1 text-textMuted hover:text-textMain transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px] font-bold">Hevy API</span>
+      </button>
+    </nav>
+
+    <!-- MODAL COMPACTO: + ADICIONAR EXERCÍCIO -->
+    <div id="addExModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-h-[82%] bg-card border-t border-border rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="shrink-0 px-4 pt-3 pb-2.5 border-b border-border flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-xl tracking-wide uppercase text-accent leading-none">Adicionar Exercício</h3>
+            <p class="text-[10px] text-textMuted mt-0.5">Toque para incluir no treino atual</p>
+          </div>
+          <button id="btnCloseAddModal" type="button" class="w-8 h-8 rounded-full bg-bg border border-border flex items-center justify-center text-textMuted hover:text-textMain font-bold">
+            ×
+          </button>
+        </div>
+
+        <div class="shrink-0 p-3 space-y-2 border-b border-border/70">
+          <input id="addExSearch" type="text" placeholder="Buscar exercício (ex: Afundo, Sóleo, Prancha)..."
+            class="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-textMain focus:outline-none focus:border-accent" />
+          <div id="addExCatPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <div id="addExList" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST FLUTUANTE -->
+    <div id="toast" class="hidden absolute bottom-20 left-3 right-3 z-50 px-3.5 py-2.5 rounded-xl border text-xs font-bold shadow-2xl text-center"></div>
+
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONSTANTES, FASES, VOLUME E BANCO DE EXERCÍCIOS (HEVY PT + EN)
+     *************************************************************************/
+    const STORAGE_KEY = 'fort_hevy_app_v1';
+
+    const DAYS = [
+      { idx: 0, short: 'SEG', name: 'Segunda' },
+      { idx: 1, short: 'TER', name: 'Terça' },
+      { idx: 2, short: 'QUA', name: 'Quarta' },
+      { idx: 3, short: 'QUI', name: 'Quinta' },
+      { idx: 4, short: 'SEX', name: 'Sexta' },
+      { idx: 5, short: 'SÁB', name: 'Sábado' },
+      { idx: 6, short: 'DOM', name: 'Domingo' }
+    ];
+
+    const RUN_ORDER = ['off', 'leve', 'forte', 'longao'];
+    const RUN_META = {
+      off:    { label: 'Off',    cls: 'bg-bg text-textMuted border-border' },
+      leve:   { label: 'Leve',   cls: 'bg-ok/15 text-ok border-ok/40' },
+      forte:  { label: 'Forte',  cls: 'bg-danger/15 text-danger border-danger/40' },
+      longao: { label: 'Longão', cls: 'bg-warn/15 text-warn border-warn/40' }
+    };
+
+    const PHASES = {
+      base: {
+        id: 'base', name: 'Base', sub: 'Adaptação & Tendões', badge: '3×10–12 · RPE 7',
+        main: { sets: 3, reps: '10–12', repsNum: 10, rpe: 7,   rest: 75 },
+        acc:  { sets: 3, reps: '12–15', repsNum: 12, rpe: 7,   rest: 60 },
+        plyo: { sets: 3, reps: '6–8',   repsNum: 6,  rpe: 6.5, rest: 75 },
+        core: { sets: 3, reps: '12',    repsNum: 12, rpe: 7,   rest: 45 }
+      },
+      forca: {
+        id: 'forca', name: 'Força Máxima', sub: 'Economia de Corrida', badge: '4×4–6 · RPE 8.5',
+        main: { sets: 4, reps: '4–6',   repsNum: 5,  rpe: 8.5, rest: 150 },
+        acc:  { sets: 3, reps: '8–10',  repsNum: 8,  rpe: 8,   rest: 90 },
+        plyo: { sets: 3, reps: '4–5',   repsNum: 5,  rpe: 7.5, rest: 120 },
+        core: { sets: 3, reps: '10–12', repsNum: 10, rpe: 7.5, rest: 60 }
+      },
+      potencia: {
+        id: 'potencia', name: 'Potência', sub: 'Reatividade & Plio', badge: '3×4–6 · Explosivo',
+        main: { sets: 3, reps: '4–6',   repsNum: 5,  rpe: 7.5, rest: 135 },
+        acc:  { sets: 3, reps: '8–10',  repsNum: 8,  rpe: 7.5, rest: 90 },
+        plyo: { sets: 3, reps: '5–6',   repsNum: 5,  rpe: 7.5, rest: 120 },
+        core: { sets: 3, reps: '10–12', repsNum: 10, rpe: 7,   rest: 60 }
+      },
+      polimento: {
+        id: 'polimento', name: 'Polimento', sub: 'Pré-prova / Zero Dano', badge: '2×4–6 · RPE 6.5',
+        main: { sets: 2, reps: '4–6',   repsNum: 5,  rpe: 6.5, rest: 120 },
+        acc:  { sets: 2, reps: '6–8',   repsNum: 6,  rpe: 6,   rest: 90 },
+        plyo: { sets: 2, reps: '4',     repsNum: 4,  rpe: 6.5, rest: 120 },
+        core: { sets: 2, reps: '8–10',  repsNum: 10, rpe: 6,   rest: 60 }
+      }
+    };
+
+    const VOLUMES = {
+      enxuto:   { id: 'enxuto',   name: 'Enxuto',   sub: '5 ex · ~35m',   count: 5 },
+      padrao:   { id: 'padrao',   name: 'Padrão',   sub: '7 ex · ~50m',   count: 7 },
+      completo: { id: 'completo', name: 'Completo', sub: '8–9 ex · ~65m', count: 9 }
+    };
+
+    // Banco científico de exercícios (Nomes Padrão Hevy PT + Correspondência EN + Tags)
+    const EXERCISES = {
+      // PLIOMETRIA / ATIVAÇÃO
+      box_jump: {
+        id: 'box_jump', ptName: 'Salto na Caixa', enMatch: 'Box Jump',
+        category: 'Pliometria', tag: 'Pliometria', group: 'plyo_a', eccentric: 'low',
+        science: 'Potência concêntrica com baixo impacto na aterrissagem (Llanos-Lagos 2024).'
+      },
+      broad_jump: {
+        id: 'broad_jump', ptName: 'Salto Horizontal (Broad Jump)', enMatch: 'Broad Jump',
+        category: 'Pliometria', tag: 'Pliometria', group: 'plyo_a', eccentric: 'low',
+        science: 'Desenvolve impulsão horizontal direta para velocidade de corrida.'
+      },
+      step_up_db: {
+        id: 'step_up_db', ptName: 'Subida no Banco (Halter)', enMatch: 'Dumbbell Step Up',
+        category: 'Quadríceps', tag: 'Unilateral', group: 'plyo_b', eccentric: 'low',
+        science: 'Extensão concêntrica de quadril específica da corrida com baixíssimo dano.'
+      },
+
+      // QUADRÍCEPS / COMPOSTOS & UNILATERAIS
+      squat_barbell: {
+        id: 'squat_barbell', ptName: 'Agachamento (Barra)', enMatch: 'Squat (Barbell)',
+        category: 'Quadríceps', tag: 'Composto', group: 'quad_bi', eccentric: 'high',
+        science: 'Força máxima para economia de corrida (+5% em Støren et al., 2008).'
+      },
+      goblet_squat: {
+        id: 'goblet_squat', ptName: 'Agachamento Goblet (Halter)', enMatch: 'Goblet Squat',
+        category: 'Quadríceps', tag: 'Composto', group: 'quad_bi', eccentric: 'low',
+        science: 'Agachamento controlado com ativação de core e baixo dano muscular.'
+      },
+      leg_press_45: {
+        id: 'leg_press_45', ptName: 'Leg Press 45°', enMatch: 'Leg Press (Machine)',
+        category: 'Quadríceps', tag: 'Composto', group: 'quad_bi', eccentric: 'low',
+        science: 'Alta produção de força de quadríceps com menor fadiga axial lombar.'
+      },
+      lunge_db: {
+        id: 'lunge_db', ptName: 'Afundo (Halter)', enMatch: 'Lunge (Dumbbell)',
+        category: 'Quadríceps', tag: 'Unilateral', group: 'quad_uni', eccentric: 'low',
+        science: 'Base unipodal da corrida; fortalece quadríceps, glúteo e controle pélvico.'
+      },
+      reverse_lunge_db: {
+        id: 'reverse_lunge_db', ptName: 'Afundo Reverso (Halter)', enMatch: 'Reverse Lunge (Dumbbell)',
+        category: 'Quadríceps', tag: 'Unilateral', group: 'quad_uni', eccentric: 'low',
+        science: 'Menor estresse patelar e baixo dano excêntrico (ideal no Modo Proteção).'
+      },
+      walking_lunge_db: {
+        id: 'walking_lunge_db', ptName: 'Afundo Caminhando (Halter)', enMatch: 'Walking Lunge (Dumbbell)',
+        category: 'Quadríceps', tag: 'Unilateral', group: 'quad_uni_b', eccentric: 'high',
+        science: 'Transferência dinâmica direta para propulsão e mecânica da passada.'
+      },
+      bulgarian_split_squat: {
+        id: 'bulgarian_split_squat', ptName: 'Agachamento Búlgaro (Halter)', enMatch: 'Bulgarian Split Squat',
+        category: 'Quadríceps', tag: 'Unilateral', group: 'quad_uni_b', eccentric: 'high',
+        science: 'Alta ativação de glúteo médio e estabilidade unipodal sob carga.'
+      },
+
+      // POSTERIOR DE COXA
+      rdl_db: {
+        id: 'rdl_db', ptName: 'Levantamento Terra Romeno (Halter)', enMatch: 'Romanian Deadlift (Dumbbell)',
+        category: 'Posterior', tag: 'Posterior', group: 'post_bi', eccentric: 'high',
+        science: 'Fortalecimento pesado da cadeia posterior para propulsão na corrida.'
+      },
+      trap_bar_deadlift: {
+        id: 'trap_bar_deadlift', ptName: 'Terra com Trap Bar', enMatch: 'Trap Bar Deadlift',
+        category: 'Posterior', tag: 'Posterior', group: 'post_bi', eccentric: 'low',
+        science: 'Força máxima de cadeia posterior com menor estresse lombar e excêntrico.'
+      },
+      lying_leg_curl: {
+        id: 'lying_leg_curl', ptName: 'Mesa Flexora (Máquina)', enMatch: 'Lying Leg Curl (Machine)',
+        category: 'Posterior', tag: 'Posterior', group: 'post_iso', eccentric: 'low',
+        science: 'Isolamento de isquiotibiais com controle de fadiga.'
+      },
+      seated_leg_curl: {
+        id: 'seated_leg_curl', ptName: 'Cadeira Flexora (Máquina)', enMatch: 'Seated Leg Curl (Machine)',
+        category: 'Posterior', tag: 'Posterior', group: 'post_iso', eccentric: 'low',
+        science: 'Maior comprimento muscular dos isquiotibiais com baixo dano excêntrico.'
+      },
+      single_leg_rdl: {
+        id: 'single_leg_rdl', ptName: 'Stiff Unilateral (Halter)', enMatch: 'Single Leg Romanian Deadlift (Dumbbell)',
+        category: 'Posterior', tag: 'Posterior', group: 'post_uni', eccentric: 'high',
+        science: 'Estabilidade de quadril + isquiotibiais na fase de apoio unipodal.'
+      },
+      nordic_curl: {
+        id: 'nordic_curl', ptName: 'Flexão Nórdica', enMatch: 'Nordic Hamstrings Curls',
+        category: 'Posterior', tag: 'Posterior', group: 'post_uni', eccentric: 'high',
+        science: 'Reduz em até 51% lesões de isquiotibiais (Van Dyk et al., 2019).'
+      },
+
+      // GLÚTEO / QUADRIL
+      hip_thrust_bb: {
+        id: 'hip_thrust_bb', ptName: 'Elevação Pélvica (Barra)', enMatch: 'Hip Thrust (Barbell)',
+        category: 'Glúteo', tag: 'Glúteo Médio', group: 'glute_a', eccentric: 'low',
+        science: 'Propulsão horizontal de quadril — seguro inclusive na véspera de tiros.'
+      },
+      hip_thrust_uni: {
+        id: 'hip_thrust_uni', ptName: 'Elevação Pélvica Unilateral', enMatch: 'Single Leg Hip Thrust',
+        category: 'Glúteo', tag: 'Unilateral', group: 'glute_a', eccentric: 'low',
+        science: 'Ênfase unilateral na extensão de quadril com baixíssimo dano muscular.'
+      },
+      hip_abduction_cable: {
+        id: 'hip_abduction_cable', ptName: 'Abdução de Quadril (Cabo/Máquina)', enMatch: 'Hip Abduction (Machine)',
+        category: 'Glúteo', tag: 'Glúteo Médio', group: 'glute_med', eccentric: 'low',
+        science: 'Fortalece glúteo médio contra queda pélvica e valgo dinâmico.'
+      },
+      hip_abduction_machine: {
+        id: 'hip_abduction_machine', ptName: 'Cadeira Abdutora (Máquina)', enMatch: 'Hip Abduction (Machine)',
+        category: 'Glúteo', tag: 'Glúteo Médio', group: 'glute_med', eccentric: 'low',
+        science: 'Estabilização lateral do quadril para economia em provas longas.'
+      },
+      single_leg_glute_bridge: {
+        id: 'single_leg_glute_bridge', ptName: 'Ponte de Glúteo Unilateral', enMatch: 'Single Leg Glute Bridge',
+        category: 'Glúteo', tag: 'Unilateral', group: 'glute_prehab', eccentric: 'low',
+        science: 'Ativação unilateral de glúteo máximo sem sobrecarga articular.'
+      },
+      band_lateral_walk: {
+        id: 'band_lateral_walk', ptName: 'Caminhada Lateral com Mini Band', enMatch: 'Lateral Band Walk',
+        category: 'Glúteo', tag: 'Glúteo Médio', group: 'glute_prehab', eccentric: 'low',
+        science: 'Resistência do glúteo médio para estabilidade pélvica na corrida.'
+      },
+
+      // PANTURRILHA (SÓLEO & GASTROCNÊMIO)
+      seated_calf_raise: {
+        id: 'seated_calf_raise', ptName: 'Panturrilha Sentado (Máquina)', enMatch: 'Seated Calf Raise',
+        category: 'Panturrilha', tag: 'Sóleo', group: 'calf_soleus', eccentric: 'low',
+        science: 'Foco no Sóleo — suporta 6–8× o peso corporal a cada passada.'
+      },
+      calf_iso: {
+        id: 'calf_iso', ptName: 'Elevação de Panturrilha Isométrica', enMatch: 'Standing Calf Raise',
+        category: 'Panturrilha', tag: 'Sóleo', group: 'calf_soleus', eccentric: 'low', isTimed: true,
+        science: 'Rigidez tendínea e analgesia do tendão de Aquiles com zero dano.'
+      },
+      single_leg_calf_raise: {
+        id: 'single_leg_calf_raise', ptName: 'Panturrilha em Pé Unilateral (Halter)', enMatch: 'Single Leg Standing Calf Raise',
+        category: 'Panturrilha', tag: 'Unilateral', group: 'calf_gastro', eccentric: 'low',
+        science: 'Propulsão unilateral e correção de assimetrias entre pernas.'
+      },
+      calf_leg_press: {
+        id: 'calf_leg_press', ptName: 'Panturrilha no Leg Press', enMatch: 'Calf Press on Leg Press',
+        category: 'Panturrilha', tag: 'Sóleo', group: 'calf_gastro', eccentric: 'low',
+        science: 'Permite carga pesada na panturrilha sem fadigar a coluna.'
+      },
+
+      // CORE & MOBILIDADE
+      pallof_press: {
+        id: 'pallof_press', ptName: 'Pallof Press (Cabo)', enMatch: 'Pallof Press',
+        category: 'Core', tag: 'Core', group: 'core_anti', eccentric: 'low',
+        science: 'Evita rotação excessiva do tronco, economizando energia na passada.'
+      },
+      cable_twist: {
+        id: 'cable_twist', ptName: 'Rotação de Tronco (Cabo)', enMatch: 'Cable Twist',
+        category: 'Core', tag: 'Core', group: 'core_anti', eccentric: 'low',
+        science: 'Controle rotacional entre cintura escapular e pélvica.'
+      },
+      plank: {
+        id: 'plank', ptName: 'Prancha Abdominal', enMatch: 'Plank',
+        category: 'Core', tag: 'Core', group: 'core_iso', eccentric: 'low', isTimed: true,
+        science: 'Estabilidade lombo-pélvica sustentada durante a corrida.'
+      },
+      side_plank: {
+        id: 'side_plank', ptName: 'Prancha Lateral', enMatch: 'Side Plank',
+        category: 'Core', tag: 'Core', group: 'core_lat', eccentric: 'low', isTimed: true,
+        science: 'Integra quadrado lombar e glúteo médio no apoio unipodal.'
+      },
+      copenhagen_plank: {
+        id: 'copenhagen_plank', ptName: 'Prancha Copenhagen', enMatch: 'Side Plank',
+        category: 'Core', tag: 'Core', group: 'core_lat', eccentric: 'low', isTimed: true,
+        science: 'Padrão-ouro na prevenção de lesões de adutores e virilha.'
+      },
+      dead_bug: {
+        id: 'dead_bug', ptName: 'Dead Bug', enMatch: 'Dead Bug',
+        category: 'Core', tag: 'Core', group: 'core_stab', eccentric: 'low',
+        science: 'Coordenação cruzada de membros mantendo a lombar neutra.'
+      },
+      bird_dog: {
+        id: 'bird_dog', ptName: 'Bird Dog', enMatch: 'Bird Dog',
+        category: 'Core', tag: 'Core', group: 'core_stab', eccentric: 'low',
+        science: 'Estabilidade cruzada de tronco e cadeia posterior sem fadiga.'
+      },
+      ankle_wall_mob: {
+        id: 'ankle_wall_mob', ptName: 'Mobilidade de Tornozelo na Parede', enMatch: 'Stretching',
+        category: 'Mobilidade', tag: 'Mobilidade', group: 'mob_a', eccentric: 'low', isTimed: true,
+        science: 'Melhora dorsiflexão de tornozelo para mecânica limpa da passada.'
+      },
+      hip_90_90: {
+        id: 'hip_90_90', ptName: 'Mobilidade de Quadril 90/90', enMatch: 'Stretching',
+        category: 'Mobilidade', tag: 'Mobilidade', group: 'mob_b', eccentric: 'low', isTimed: true,
+        science: 'Rotação interna e externa de quadril sem sobrecarga articular.'
+      },
+
+      // SUPERIORES A (EMPURRAR)
+      bench_press_db: {
+        id: 'bench_press_db', ptName: 'Supino Reto (Halter)', enMatch: 'Bench Press (Dumbbell)',
+        category: 'Superiores', tag: 'Empurrar', group: 'push_h', eccentric: 'low',
+        science: 'Força de membros superiores sem interferir na recuperação das pernas.'
+      },
+      push_up: {
+        id: 'push_up', ptName: 'Flexão de Braço', enMatch: 'Push Up',
+        category: 'Superiores', tag: 'Empurrar', group: 'push_h', eccentric: 'low',
+        science: 'Empurrar integrado com estabilização ativa do core.'
+      },
+      shoulder_press_db: {
+        id: 'shoulder_press_db', ptName: 'Desenvolvimento de Ombros (Halter)', enMatch: 'Shoulder Press (Dumbbell)',
+        category: 'Superiores', tag: 'Empurrar', group: 'push_v', eccentric: 'low',
+        science: 'Resistência de ombros para sustentar a braçada em provas longas.'
+      },
+      lateral_raise_db: {
+        id: 'lateral_raise_db', ptName: 'Elevação Lateral (Halter)', enMatch: 'Lateral Raise (Dumbbell)',
+        category: 'Superiores', tag: 'Empurrar', group: 'delts', eccentric: 'low',
+        science: 'Resistência de deltoides para manter postura dos braços.'
+      },
+      triceps_rope: {
+        id: 'triceps_rope', ptName: 'Tríceps Corda (Cabo)', enMatch: 'Triceps Rope Pushdown',
+        category: 'Superiores', tag: 'Empurrar', group: 'triceps', eccentric: 'low',
+        science: 'Auxilia na mecânica de extensão dos braços na corrida.'
+      },
+
+      // SUPERIORES B (PUXAR)
+      lat_pulldown: {
+        id: 'lat_pulldown', ptName: 'Puxada Frontal (Cabo)', enMatch: 'Lat Pulldown (Cable)',
+        category: 'Superiores', tag: 'Puxar', group: 'pull_v', eccentric: 'low',
+        science: 'Dorsais fortes mantêm o tronco ereto e eficiente na fadiga.'
+      },
+      one_arm_row_db: {
+        id: 'one_arm_row_db', ptName: 'Remada Unilateral (Halter)', enMatch: 'Dumbbell Row',
+        category: 'Superiores', tag: 'Puxar', group: 'pull_uni', eccentric: 'low',
+        science: 'Puxada unilateral com estímulo anti-rotação de tronco.'
+      },
+      seated_cable_row: {
+        id: 'seated_cable_row', ptName: 'Remada Baixa (Cabo)', enMatch: 'Seated Cable Row - V Grip (Cable)',
+        category: 'Superiores', tag: 'Puxar', group: 'pull_h', eccentric: 'low',
+        science: 'Retração escapular para postura atlética durante a corrida.'
+      },
+      face_pull: {
+        id: 'face_pull', ptName: 'Face Pull (Cabo)', enMatch: 'Face Pull',
+        category: 'Superiores', tag: 'Puxar', group: 'posture', eccentric: 'low',
+        science: 'Essencial para postura de ombros abertos e respiração eficiente.'
+      },
+      bicep_curl_db: {
+        id: 'bicep_curl_db', ptName: 'Rosca Direta (Halter)', enMatch: 'Bicep Curl (Dumbbell)',
+        category: 'Superiores', tag: 'Puxar', group: 'biceps', eccentric: 'low',
+        science: 'Resistência de flexores do cotovelo para manter o ângulo de 90°.'
+      }
+    };
+
+    /*************************************************************************
+     * 2. ESTADO E PERSISTÊNCIA (localStorage)
+     *************************************************************************/
+    function getDefaultState() {
+      return {
+        activeTab: 'planejar',
+        phase: 'base',
+        deload: false,
+        hardDaysHard: false,
+        volume: 'padrao', // 'enxuto' | 'padrao' | 'completo'
+        week: [
+          { run: 'off',    gym: true  }, // Seg
+          { run: 'forte',  gym: true  }, // Ter
+          { run: 'leve',   gym: false }, // Qua
+          { run: 'forte',  gym: true  }, // Qui
+          { run: 'leve',   gym: true  }, // Sex
+          { run: 'off',    gym: true  }, // Sáb
+          { run: 'longao', gym: false }  // Dom
+        ],
+        selectedWorkoutDayIdx: null,
+        generatedWorkouts: [],
+        scienceFilter: 'Todos',
+        api: {
+          key: '',
+          corsProxy: '',
+          templateMap: {},
+          lastSync: null
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          api: { ...def.api, ...(parsed.api || {}) }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    /*************************************************************************
+     * 3. MOTOR FISIOLÓGICO DE ALOCAÇÃO (PONTUAÇÃO + DISTÂNCIA CIRCULAR)
+     *************************************************************************/
+    function getTargetLegs(gymCount, phaseId) {
+      if (gymCount === 0) return 0;
+      if (gymCount === 1) return 1;
+      if (phaseId === 'polimento') {
+        return gymCount <= 2 ? 1 : 2;
+      }
+      return 2; // Garante 2 treinos de Inferiores (A e B) com 2+ dias de academia
+    }
+
+    function scoreDayForLegs(dayIdx) {
+      let score = 100;
+      const run = state.week[dayIdx].run;
+      const prevRun = state.week[(dayIdx + 6) % 7].run;
+      const nextRun = state.week[(dayIdx + 1) % 7].run;
+
+      if (run === 'longao') score -= (state.hardDaysHard ? 35 : 85);
+      else if (run === 'forte') score -= (state.hardDaysHard ? 15 : 60);
+
+      if (prevRun === 'longao') score -= 70;
+      else if (prevRun === 'forte') score -= 50;
+
+      if (nextRun === 'longao') score -= 30;
+      else if (nextRun === 'forte') score -= 22;
+
+      return score;
+    }
+
+    function getLegAdaptationMode(dayIdx) {
+      const run = state.week[dayIdx].run;
+      const prevRun = state.week[(dayIdx + 6) % 7].run;
+      const nextRun = state.week[(dayIdx + 1) % 7].run;
+
+      if ((run === 'forte' || run === 'longao') && state.hardDaysHard) {
+        return {
+          code: 'hard_days',
+          badge: '⚡ Hard Days Hard',
+          cls: 'bg-accent/15 text-accent border-accent/40',
+          note: 'Separe corrida forte (manhã) e treino de força (tarde) por pelo menos 6h para preservar os dias leves.'
+        };
+      }
+      if (run === 'forte' || run === 'longao' || prevRun === 'forte' || prevRun === 'longao') {
+        return {
+          code: 'modulated',
+          badge: '🟠 Volume Modulado',
+          cls: 'bg-warn/15 text-warn border-warn/40',
+          note: 'Sem janela ideal livre: volume reduzido (~30%) e foco em controle motor sem excêntricos pesados.'
+        };
+      }
+      if (nextRun === 'forte' || nextRun === 'longao') {
+        return {
+          code: 'protection',
+          badge: '🛡️ Modo Proteção',
+          cls: 'bg-info/15 text-info border-info/40',
+          note: 'Véspera de corrida forte/longão: volume reduzido em ~30% e excêntricos pesados substituídos por baixo dano.'
+        };
+      }
+      return {
+        code: 'ideal',
+        badge: '🟢 Janela Ideal',
+        cls: 'bg-ok/15 text-ok border-ok/40',
+        note: 'Janela fisiológica ideal longe de treinos-chave: treino completo para máxima economia de corrida.'
+      };
+    }
+
+    function calcParams(phaseObj, modeCode, isDeload, role) {
+      const base = phaseObj[role] || phaseObj.acc;
+      let sets = base.sets;
+      let reps = base.reps;
+      let repsNum = base.repsNum;
+      let rpe = base.rpe;
+      let rest = base.rest;
+
+      if ((modeCode === 'protection' || modeCode === 'modulated') && role !== 'core') {
+        sets = Math.max(2, Math.round(sets * 0.70));
+        rpe = Math.max(6, rpe - 0.5);
+      }
+
+      if (isDeload) {
+        sets = Math.max(1, sets - (sets >= 4 ? 2 : 1));
+        rpe = Math.max(5.5, rpe - 1);
+      }
+
+      return { sets, reps, repsNum, rpe, rest };
+    }
+
+    function buildExerciseList(workoutType, phaseId, modeCode, volumeId) {
+      const lowEcc = modeCode === 'protection' || modeCode === 'modulated' || phaseId === 'polimento';
+      const targetCount = phaseId === 'polimento'
+        ? Math.min(5, VOLUMES[volumeId].count)
+        : VOLUMES[volumeId].count;
+
+      let template = [];
+
+      if (workoutType === 'lower_a') {
+        template = [
+          { id: 'box_jump', role: 'plyo', prio: 6 },
+          { id: lowEcc ? 'goblet_squat' : 'squat_barbell', role: 'main', prio: 1 },
+          { id: lowEcc ? 'reverse_lunge_db' : 'lunge_db', role: 'main', prio: 2 },
+          { id: lowEcc ? 'seated_leg_curl' : 'lying_leg_curl', role: 'acc', prio: 4 },
+          { id: lowEcc ? 'hip_thrust_uni' : 'hip_thrust_bb', role: 'acc', prio: 5 },
+          { id: 'seated_calf_raise', role: 'acc', prio: 3 },
+          { id: 'hip_abduction_cable', role: 'acc', prio: 7 },
+          { id: 'pallof_press', role: 'core', prio: 8 },
+          { id: 'plank', role: 'core', prio: 9 }
+        ];
+      } else if (workoutType === 'lower_b') {
+        template = [
+          { id: 'step_up_db', role: 'plyo', prio: 6 },
+          { id: lowEcc ? 'trap_bar_deadlift' : 'rdl_db', role: 'main', prio: 1 },
+          { id: lowEcc ? 'reverse_lunge_db' : (phaseId === 'forca' ? 'bulgarian_split_squat' : 'walking_lunge_db'), role: 'main', prio: 2 },
+          { id: lowEcc ? 'seated_leg_curl' : (phaseId === 'forca' ? 'nordic_curl' : 'single_leg_rdl'), role: 'main', prio: 4 },
+          { id: 'hip_abduction_machine', role: 'acc', prio: 5 },
+          { id: 'single_leg_calf_raise', role: 'acc', prio: 3 },
+          { id: 'copenhagen_plank', role: 'core', prio: 7 },
+          { id: 'dead_bug', role: 'core', prio: 8 },
+          { id: 'calf_iso', role: 'acc', prio: 9 }
+        ];
+      } else if (workoutType === 'full_body') {
+        template = [
+          { id: lowEcc ? 'goblet_squat' : 'squat_barbell', role: 'main', prio: 1 },
+          { id: lowEcc ? 'reverse_lunge_db' : 'lunge_db', role: 'main', prio: 2 },
+          { id: lowEcc ? 'hip_thrust_bb' : 'single_leg_rdl', role: 'main', prio: 3 },
+          { id: 'seated_calf_raise', role: 'acc', prio: 4 },
+          { id: 'bench_press_db', role: 'acc', prio: 5 },
+          { id: 'one_arm_row_db', role: 'acc', prio: 6 },
+          { id: 'pallof_press', role: 'core', prio: 7 },
+          { id: 'face_pull', role: 'acc', prio: 8 },
+          { id: 'side_plank', role: 'core', prio: 9 }
+        ];
+      } else if (workoutType === 'upper_a') {
+        template = [
+          { id: 'bench_press_db', role: 'main', prio: 1 },
+          { id: 'shoulder_press_db', role: 'main', prio: 2 },
+          { id: 'push_up', role: 'acc', prio: 5 },
+          { id: 'lateral_raise_db', role: 'acc', prio: 4 },
+          { id: 'triceps_rope', role: 'acc', prio: 6 },
+          { id: 'pallof_press', role: 'core', prio: 3 },
+          { id: 'cable_twist', role: 'core', prio: 7 },
+          { id: 'plank', role: 'core', prio: 8 }
+        ];
+      } else if (workoutType === 'upper_b') {
+        template = [
+          { id: 'lat_pulldown', role: 'main', prio: 1 },
+          { id: 'one_arm_row_db', role: 'main', prio: 2 },
+          { id: 'seated_cable_row', role: 'acc', prio: 4 },
+          { id: 'face_pull', role: 'acc', prio: 3 },
+          { id: 'bicep_curl_db', role: 'acc', prio: 6 },
+          { id: 'side_plank', role: 'core', prio: 5 },
+          { id: 'bird_dog', role: 'core', prio: 7 },
+          { id: 'dead_bug', role: 'core', prio: 8 }
+        ];
+      } else {
+        // Pré-hab Corrida + Mobilidade + Core
+        template = [
+          { id: 'calf_iso', role: 'acc', prio: 1 },
+          { id: 'single_leg_glute_bridge', role: 'acc', prio: 2 },
+          { id: 'band_lateral_walk', role: 'acc', prio: 3 },
+          { id: 'ankle_wall_mob', role: 'core', prio: 4 },
+          { id: 'hip_90_90', role: 'core', prio: 5 },
+          { id: 'dead_bug', role: 'core', prio: 6 },
+          { id: 'copenhagen_plank', role: 'core', prio: 7 },
+          { id: 'bird_dog', role: 'core', prio: 8 }
+        ];
+      }
+
+      const limit = Math.min(targetCount, template.length);
+      return template.filter(item => item.prio <= limit);
+    }
+
+    function generateWeeklyWorkouts() {
+      const phaseObj = PHASES[state.phase];
+      const gymDays = [];
+      for (let i = 0; i < 7; i++) {
+        if (state.week[i].gym) gymDays.push(i);
+      }
+
+      if (gymDays.length === 0) {
+        state.generatedWorkouts = [];
+        state.selectedWorkoutDayIdx = null;
+        saveState();
+        return;
+      }
+
+      const targetLegs = getTargetLegs(gymDays.length, state.phase);
+      const dayScores = {};
+      gymDays.forEach(d => { dayScores[d] = scoreDayForLegs(d); });
+
+      let legDays = [];
+      if (targetLegs === 1) {
+        const best = [...gymDays].sort((a, b) => dayScores[b] - dayScores[a])[0];
+        legDays = [best];
+      } else if (targetLegs === 2) {
+        let bestPair = [gymDays[0], gymDays[1]];
+        let bestPairScore = -Infinity;
+        for (let a = 0; a < gymDays.length; a++) {
+          for (let b = a + 1; b < gymDays.length; b++) {
+            const i = gymDays[a];
+            const j = gymDays[b];
+            const dist = Math.min(Math.abs(i - j), 7 - Math.abs(i - j));
+            const spacingBonus = dist >= 3 ? 45 : (dist === 2 ? 25 : -70);
+            const total = dayScores[i] + dayScores[j] + spacingBonus;
+            if (total > bestPairScore) {
+              bestPairScore = total;
+              bestPair = [i, j];
+            }
+          }
+        }
+        legDays = bestPair.sort((a, b) => a - b);
+      }
+
+      const dayAssignment = {};
+      if (gymDays.length === 1) {
+        dayAssignment[legDays[0]] = 'full_body';
+      } else if (legDays.length === 1) {
+        dayAssignment[legDays[0]] = 'lower_a';
+      } else if (legDays.length === 2) {
+        dayAssignment[legDays[0]] = 'lower_a';
+        dayAssignment[legDays[1]] = 'lower_b';
+      }
+
+      const remainingDays = gymDays.filter(d => !legDays.includes(d));
+      const nonLegCycle = ['upper_a', 'upper_b', 'prehab', 'prehab', 'upper_a'];
+      remainingDays.forEach((d, idx) => {
+        dayAssignment[d] = nonLegCycle[idx % nonLegCycle.length];
+      });
+
+      const workouts = gymDays.map(d => {
+        const type = dayAssignment[d];
+        let shortLabel = '';
+        let title = '';
+        let mode = null;
+
+        if (type === 'lower_a') {
+          shortLabel = 'Inf A';
+          title = `Inferiores A — Corrida`;
+          mode = getLegAdaptationMode(d);
+        } else if (type === 'lower_b') {
+          shortLabel = 'Inf B';
+          title = `Inferiores B — Corrida`;
+          mode = getLegAdaptationMode(d);
+        } else if (type === 'full_body') {
+          shortLabel = 'Full Body';
+          title = `Full Body — Corrida`;
+          mode = getLegAdaptationMode(d);
+        } else if (type === 'upper_a') {
+          shortLabel = 'Sup A';
+          title = 'Superiores A (Empurrar + Core)';
+          mode = {
+            code: 'upper',
+            badge: '🔵 Superiores + Core',
+            cls: 'bg-info/15 text-info border-info/40',
+            note: 'Sem fadiga para as pernas. Empurrar + core anti-rotação.'
+          };
+        } else if (type === 'upper_b') {
+          shortLabel = 'Sup B';
+          title = 'Superiores B (Puxar + Core)';
+          mode = {
+            code: 'upper',
+            badge: '🔵 Superiores + Core',
+            cls: 'bg-info/15 text-info border-info/40',
+            note: 'Dorsais, postura de corrida e core de estabilidade.'
+          };
+        } else {
+          shortLabel = 'Pré-hab';
+          title = 'Pré-hab Corrida + Mobilidade';
+          mode = {
+            code: 'prehab',
+            badge: '🟣 Pré-hab & Zero Fadiga',
+            cls: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+            note: 'Sessão regenerativa para tornozelo, quadril, glúteo médio e core.'
+          };
+        }
+
+        const rawList = buildExerciseList(type, state.phase, mode.code, state.volume);
+        const exercises = rawList.map(item => {
+          const ex = EXERCISES[item.id];
+          const params = calcParams(phaseObj, mode.code, state.deload, item.role);
+          return { ...ex, role: item.role, ...params };
+        });
+
+        return {
+          dayIdx: d,
+          dayShort: DAYS[d].short,
+          dayName: DAYS[d].name,
+          runType: state.week[d].run,
+          phaseName: phaseObj.name,
+          type,
+          shortLabel,
+          title: `[${phaseObj.name}] ${title}${state.deload ? ' (Deload)' : ''}`,
+          mode,
+          exercises
+        };
+      });
+
+      state.generatedWorkouts = workouts;
+      state.selectedWorkoutDayIdx = workouts[0].dayIdx;
+      saveState();
+    }
+
+    /*************************************************************************
+     * 4. NAVEGAÇÃO E RENDERIZAÇÃO DAS ABAS
+     *************************************************************************/
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        if (tabId === 'treinos') activePanel.classList.add('flex');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-accent', isCurrent);
+        btn.classList.toggle('text-textMuted', !isCurrent);
+      });
+
+      if (tabId === 'treinos') renderWorkoutsTab();
+      if (tabId === 'ciencia') renderScienceTab();
+      if (tabId === 'api') renderApiTab();
+    }
+
+    function renderHeaderStatus() {
+      const dot = document.getElementById('headerApiDot');
+      const txt = document.getElementById('headerApiText');
+      const mapped = Object.keys(state.api.templateMap || {}).length;
+      const total = Object.keys(EXERCISES).length;
+
+      if (state.api.key && mapped > 0) {
+        dot.className = 'w-2 h-2 rounded-full bg-ok';
+        txt.textContent = `Hevy ${mapped}/${total}`;
+      } else if (state.api.key) {
+        dot.className = 'w-2 h-2 rounded-full bg-warn';
+        txt.textContent = 'Sincronizar';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-danger';
+        txt.textContent = 'Hevy API';
+      }
+
+      const badge = document.getElementById('navWorkoutBadge');
+      if (state.generatedWorkouts.length > 0) {
+        badge.textContent = state.generatedWorkouts.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderPlanTab() {
+      document.getElementById('toggleDeload').checked = state.deload;
+      document.getElementById('toggleHardDays').checked = state.hardDaysHard;
+      document.getElementById('phaseSummaryTag').textContent = PHASES[state.phase].badge;
+
+      // Grade 2x2 de Fases
+      const phaseEl = document.getElementById('phaseGrid');
+      phaseEl.innerHTML = Object.values(PHASES).map(p => {
+        const active = p.id === state.phase;
+        return `
+          <button type="button" data-phase="${p.id}"
+            class="px-2.5 py-2 rounded-xl border text-left transition active:scale-[0.98] ${
+              active
+                ? 'bg-accent/15 border-accent text-accent'
+                : 'bg-bg border-border text-textMain hover:border-textMuted/50'
+            }">
+            <div class="text-xs font-extrabold leading-tight">${p.name}</div>
+            <div class="text-[9px] ${active ? 'text-accent/80' : 'text-textMuted'} leading-tight mt-0.5">${p.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      phaseEl.querySelectorAll('button[data-phase]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.phase = btn.dataset.phase;
+          saveState();
+          renderPlanTab();
+        });
+      });
+
+      // Seletor de Volume / Duração
+      const volEl = document.getElementById('volumeSelector');
+      volEl.innerHTML = Object.values(VOLUMES).map(v => {
+        const active = v.id === state.volume;
+        return `
+          <button type="button" data-vol="${v.id}"
+            class="py-1.5 px-2 rounded-xl border text-center transition active:scale-[0.98] ${
+              active
+                ? 'bg-accent text-bg border-accent'
+                : 'bg-bg text-textMuted border-border hover:text-textMain'
+            }">
+            <div class="text-[11px] font-extrabold leading-tight">${v.name}</div>
+            <div class="text-[9px] ${active ? 'text-bg/80 font-bold' : 'text-textMuted'} leading-tight mt-0.5">${v.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      volEl.querySelectorAll('button[data-vol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.volume = btn.dataset.vol;
+          saveState();
+          renderPlanTab();
+        });
+      });
+
+      // Grade Semanal Compacta (Seg a Dom)
+      const gridEl = document.getElementById('weekGrid');
+      gridEl.innerHTML = DAYS.map(d => {
+        const w = state.week[d.idx];
+        const rMeta = RUN_META[w.run];
+        return `
+          <div class="flex items-center justify-between gap-2 bg-bg border border-border rounded-xl px-2.5 py-1.5">
+            <span class="w-8 text-xs font-extrabold text-textMain">${d.short}</span>
+
+            <button type="button" data-cycle-run="${d.idx}"
+              class="flex-1 py-1 px-2.5 rounded-lg border text-[11px] font-bold transition active:scale-95 flex items-center justify-between ${rMeta.cls}">
+              <span>Corrida: ${rMeta.label}</span>
+              <span class="text-[9px] opacity-70">↻</span>
+            </button>
+
+            <button type="button" data-toggle-gym="${d.idx}"
+              class="w-16 py-1 rounded-lg border text-[11px] font-extrabold transition active:scale-95 ${
+                w.gym
+                  ? 'bg-accent text-bg border-accent'
+                  : 'bg-card text-textMuted border-border'
+              }">
+              ${w.gym ? 'SIM' : 'NÃO'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('button[data-cycle-run]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.cycleRun);
+          const cur = RUN_ORDER.indexOf(state.week[idx].run);
+          state.week[idx].run = RUN_ORDER[(cur + 1) % RUN_ORDER.length];
+          saveState();
+          renderPlanTab();
+        });
+      });
+
+      gridEl.querySelectorAll('button[data-toggle-gym]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.toggleGym);
+          state.week[idx].gym = !state.week[idx].gym;
+          saveState();
+          renderPlanTab();
+        });
+      });
+
+      // Resumo e Alerta Discreto de Conflito
+      const gymDays = [];
+      for (let i = 0; i < 7; i++) if (state.week[i].gym) gymDays.push(i);
+      const targetLegs = getTargetLegs(gymDays.length, state.phase);
+      const summaryEl = document.getElementById('liveSummaryBar');
+      const alertEl = document.getElementById('conflictAlert');
+
+      if (gymDays.length === 0) {
+        summaryEl.innerHTML = `<span class="text-textMuted">Marque ao menos 1 dia de academia acima.</span>`;
+        alertEl.classList.add('hidden');
+      } else {
+        summaryEl.innerHTML = `
+          <span class="font-bold text-textMain">${gymDays.length} ${gymDays.length === 1 ? 'dia' : 'dias'} academia</span>
+          <span class="font-bold text-ok">${gymDays.length === 1 ? '1 Full Body' : `${targetLegs} Inferiores garantidos`}</span>
+        `;
+
+        const idealCount = gymDays.filter(d => getLegAdaptationMode(d).code === 'ideal').length;
+        if (idealCount === 0 && !state.hardDaysHard) {
+          alertEl.textContent = '⚠️ Agenda apertada: todos os dias de academia estão próximos de corridas fortes. O FORT aplicará Modo Proteção / Volume Modulado automaticamente.';
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderWorkoutsTab() {
+      const barEl = document.getElementById('dayTabsBar');
+      const viewEl = document.getElementById('activeWorkoutView');
+      const workouts = state.generatedWorkouts;
+
+      if (!workouts || workouts.length === 0) {
+        barEl.innerHTML = '';
+        viewEl.innerHTML = `
+          <div class="bg-card border border-border rounded-2xl p-6 text-center space-y-3">
+            <p class="text-sm font-bold">Nenhum treino gerado</p>
+            <p class="text-xs text-textMuted">Ajuste sua semana na aba Planejar e toque em "Gerar Treinos da Semana".</p>
+            <button type="button" onclick="switchTab('planejar')" class="px-4 py-2 rounded-xl bg-accent text-bg text-xs font-extrabold">
+              Ir para Planejar
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!workouts.some(w => w.dayIdx === state.selectedWorkoutDayIdx)) {
+        state.selectedWorkoutDayIdx = workouts[0].dayIdx;
+      }
+
+      barEl.innerHTML = workouts.map(w => {
+        const active = w.dayIdx === state.selectedWorkoutDayIdx;
+        return `
+          <button type="button" data-select-day="${w.dayIdx}"
+            class="shrink-0 px-3 py-1.5 rounded-xl border text-[11px] font-bold transition active:scale-95 ${
+              active
+                ? 'bg-accent text-bg border-accent'
+                : 'bg-card text-textMuted border-border hover:text-textMain'
+            }">
+            ${w.dayShort} · ${w.shortLabel}
+          </button>
+        `;
+      }).join('');
+
+      barEl.querySelectorAll('button[data-select-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedWorkoutDayIdx = Number(btn.dataset.selectDay);
+          saveState();
+          renderWorkoutsTab();
+        });
+      });
+
+      const activeW = workouts.find(w => w.dayIdx === state.selectedWorkoutDayIdx);
+      const totalSets = activeW.exercises.reduce((sum, e) => sum + e.sets, 0);
+      const estMins = Math.max(20, Math.round(totalSets * 2.2));
+
+      const exercisesHtml = activeW.exercises.map((ex, idx) => {
+        const repsLabel = ex.isTimed ? '40s' : ex.reps;
+        const mapped = Boolean(state.api.templateMap[ex.id]);
+        return `
+          <div class="bg-card border border-border rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="text-xs font-bold text-textMain leading-snug">${ex.ptName}</h4>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-bg border border-border text-textMuted">${ex.tag}</span>
+                  ${mapped ? '<span title="Mapeado no Hevy" class="w-1.5 h-1.5 rounded-full bg-ok shrink-0"></span>' : ''}
+                </div>
+                <p class="text-[10px] text-textMuted leading-snug mt-0.5">${ex.science}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-swap-idx="${idx}" title="Trocar exercício"
+                  class="px-2 py-1 rounded-lg bg-bg border border-border hover:border-accent/60 text-[10px] font-semibold text-textMuted hover:text-accent transition active:scale-95">
+                  ↻ Trocar
+                </button>
+                <button type="button" data-remove-idx="${idx}" title="Remover exercício"
+                  class="w-6 h-6 rounded-lg bg-bg border border-border hover:border-danger/60 text-xs font-bold text-textMuted hover:text-danger transition flex items-center justify-center">
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-[10px]">
+              <span class="px-2 py-0.5 rounded-md bg-bg border border-border font-extrabold text-accent">${ex.sets} × ${repsLabel}</span>
+              <span class="px-2 py-0.5 rounded-md bg-bg border border-border font-semibold text-textMain">RPE ${ex.rpe}</span>
+              <span class="px-2 py-0.5 rounded-md bg-bg border border-border text-textMuted">${ex.rest}s desc.</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      viewEl.innerHTML = `
+        <!-- Card de Cabeçalho do Treino -->
+        <div class="bg-card border border-border rounded-2xl p-3 space-y-2">
+          <div>
+            <h3 class="font-display text-lg tracking-wide uppercase leading-none text-textMain">${activeW.title}</h3>
+            <div class="flex items-center flex-wrap gap-1.5 pt-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${activeW.mode.cls}">
+                ${activeW.mode.badge}
+              </span>
+              <span class="text-[10px] font-bold text-textMain">
+                ${activeW.exercises.length} ex · ~${estMins} min · ${totalSets} séries
+              </span>
+            </div>
+            <p class="text-[11px] text-textMuted leading-snug mt-1">${activeW.mode.note}</p>
+          </div>
+
+          <!-- Botões de Ação no Cabeçalho -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnSendHevyActive" type="button"
+              class="py-2 px-3 rounded-xl bg-accent hover:bg-accent/90 active:scale-[0.98] text-bg text-xs font-extrabold transition">
+              Enviar para o Hevy
+            </button>
+            <button id="btnCopyActive" type="button"
+              class="py-2 px-3 rounded-xl bg-bg hover:bg-border/60 border border-border active:scale-[0.98] text-textMain text-xs font-bold transition">
+              Copiar
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Exercícios -->
+        <div class="space-y-1.5">
+          ${exercisesHtml}
+        </div>
+
+        <!-- Botão + Adicionar Exercício -->
+        <button id="btnOpenAddEx" type="button"
+          class="w-full py-2.5 px-3 rounded-xl bg-bg hover:bg-card border border-dashed border-border hover:border-accent/60 text-xs font-bold text-textMuted hover:text-accent transition mb-2">
+          + Adicionar Exercício
+        </button>
+      `;
+
+      // Trocar exercício
+      viewEl.querySelectorAll('button[data-swap-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.swapIdx);
+          const cur = activeW.exercises[idx];
+          const sameGroup = Object.values(EXERCISES).filter(e => e.group === cur.group && e.id !== cur.id);
+          if (sameGroup.length === 0) {
+            showToast('Sem variação equivalente cadastrada para este exercício.', 'warn');
+            return;
+          }
+          const next = sameGroup[Math.floor(Math.random() * sameGroup.length)];
+          activeW.exercises[idx] = {
+            ...next,
+            role: cur.role,
+            sets: cur.sets,
+            reps: cur.reps,
+            repsNum: cur.repsNum,
+            rpe: cur.rpe,
+            rest: cur.rest
+          };
+          saveState();
+          renderWorkoutsTab();
+          showToast(`Trocado para: ${next.ptName}`, 'info');
+        });
+      });
+
+      // Remover exercício
+      viewEl.querySelectorAll('button[data-remove-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.removeIdx);
+          const removed = activeW.exercises.splice(idx, 1)[0];
+          saveState();
+          renderWorkoutsTab();
+          showToast(`Removido: ${removed.ptName}`, 'warn');
+        });
+      });
+
+      document.getElementById('btnOpenAddEx').addEventListener('click', openAddExerciseModal);
+
+      document.getElementById('btnCopyActive').addEventListener('click', () => {
+        copyToClipboard(formatWorkoutText(activeW));
+        showToast('Treino copiado!', 'ok');
+      });
+
+      document.getElementById('btnSendHevyActive').addEventListener('click', (e) => {
+        sendWorkoutToHevy(activeW, e.currentTarget);
+      });
+    }
+
+    /*************************************************************************
+     * 5. MODAL + ADICIONAR EXERCÍCIO
+     *************************************************************************/
+    let addModalCat = 'Todos';
+
+    function openAddExerciseModal() {
+      addModalCat = 'Todos';
+      document.getElementById('addExSearch').value = '';
+      document.getElementById('addExModal').classList.remove('hidden');
+      renderAddModalList();
+    }
+
+    function closeAddExerciseModal() {
+      document.getElementById('addExModal').classList.add('hidden');
+    }
+
+    function renderAddModalList() {
+      const cats = ['Todos', 'Quadríceps', 'Posterior', 'Glúteo', 'Panturrilha', 'Pliometria', 'Core', 'Superiores', 'Mobilidade'];
+      const pillsEl = document.getElementById('addExCatPills');
+      pillsEl.innerHTML = cats.map(c => `
+        <button type="button" data-modal-cat="${c}"
+          class="shrink-0 px-2.5 py-1 rounded-lg border text-[10px] font-bold transition ${
+            addModalCat === c
+              ? 'bg-accent text-bg border-accent'
+              : 'bg-bg text-textMuted border-border hover:text-textMain'
+          }">
+          ${c}
+        </button>
+      `).join('');
+
+      pillsEl.querySelectorAll('button[data-modal-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          addModalCat = btn.dataset.modalCat;
+          renderAddModalList();
+        });
+      });
+
+      const q = norm(document.getElementById('addExSearch').value);
+      const filtered = Object.values(EXERCISES).filter(ex => {
+        const matchCat = addModalCat === 'Todos' || ex.category === addModalCat;
+        const matchText = !q || norm(ex.ptName).includes(q) || norm(ex.tag).includes(q) || norm(ex.category).includes(q);
+        return matchCat && matchText;
+      });
+
+      const listEl = document.getElementById('addExList');
+      listEl.innerHTML = filtered.map(ex => `
+        <button type="button" data-add-ex-id="${ex.id}"
+          class="w-full text-left bg-bg hover:bg-border/40 border border-border rounded-xl p-2.5 flex items-center justify-between gap-2 transition active:scale-[0.99]">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-textMain truncate">${ex.ptName}</div>
+            <div class="text-[10px] text-textMuted">${ex.category} · ${ex.tag}</div>
+          </div>
+          <span class="shrink-0 px-2 py-1 rounded-lg bg-accent/15 text-accent text-[10px] font-extrabold">+ Add</span>
+        </button>
+      `).join('');
+
+      listEl.querySelectorAll('button[data-add-ex-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ex = EXERCISES[btn.dataset.addExId];
+          const activeW = state.generatedWorkouts.find(w => w.dayIdx === state.selectedWorkoutDayIdx);
+          if (!activeW || !ex) return;
+
+          const phaseObj = PHASES[state.phase];
+          const role = ex.category === 'Core' || ex.category === 'Mobilidade' ? 'core' : 'acc';
+          const params = calcParams(phaseObj, activeW.mode.code, state.deload, role);
+          activeW.exercises.push({ ...ex, role, ...params });
+          saveState();
+          closeAddExerciseModal();
+          renderWorkoutsTab();
+          showToast(`Adicionado: ${ex.ptName}`, 'ok');
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 6. ABA CIÊNCIA & ABA HEVY API
+     *************************************************************************/
+    function renderScienceTab() {
+      const cats = ['Todos', 'Quadríceps', 'Posterior', 'Glúteo', 'Panturrilha', 'Pliometria', 'Core', 'Superiores', 'Mobilidade'];
+      const pillsEl = document.getElementById('scienceCategoryPills');
+      pillsEl.innerHTML = cats.map(c => `
+        <button type="button" data-cat="${c}"
+          class="shrink-0 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition ${
+            state.scienceFilter === c
+              ? 'bg-accent text-bg border-accent'
+              : 'bg-card text-textMuted border-border hover:text-textMain'
+          }">
+          ${c}
+        </button>
+      `).join('');
+
+      pillsEl.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scienceFilter = btn.dataset.cat;
+          renderScienceTab();
+        });
+      });
+
+      const listEl = document.getElementById('scienceExerciseList');
+      const filtered = Object.values(EXERCISES).filter(e =>
+        state.scienceFilter === 'Todos' || e.category === state.scienceFilter
+      );
+      listEl.innerHTML = filtered.map(ex => `
+        <div class="bg-card border border-border rounded-xl p-2.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-textMain">${ex.ptName}</h4>
+            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+              ex.eccentric === 'high'
+                ? 'bg-warn/15 text-warn border-warn/30'
+                : 'bg-ok/15 text-ok border-ok/30'
+            }">
+              ${ex.eccentric === 'high' ? 'Excêntrico Alto' : 'Baixo Dano'}
+            </span>
+          </div>
+          <p class="text-[10px] text-textMuted">${ex.enMatch} · ${ex.category} (${ex.tag})</p>
+          <p class="text-[11px] text-textMain/90 leading-snug">${ex.science}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderApiTab() {
+      document.getElementById('inputApiKey').value = state.api.key || '';
+      document.getElementById('inputCorsProxy').value = state.api.corsProxy || '';
+
+      const allEx = Object.values(EXERCISES);
+      const mappedCount = Object.keys(state.api.templateMap || {}).length;
+      document.getElementById('apiMappedCount').textContent = `${mappedCount} / ${allEx.length}`;
+
+      if (state.api.lastSync) {
+        document.getElementById('apiSyncLog').textContent = `Última sincronização: ${state.api.lastSync}`;
+      }
+
+      document.getElementById('apiMappedList').innerHTML = allEx.map(ex => {
+        const ok = Boolean(state.api.templateMap[ex.id]);
+        return `
+          <div class="flex items-center justify-between text-[11px] py-1 border-b border-border/50 last:border-0">
+            <span class="text-textMain truncate pr-2">${ex.ptName}</span>
+            <span class="shrink-0 font-bold ${ok ? 'text-ok' : 'text-textMuted'}">${ok ? '✓ Mapeado' : '—'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildApiUrl(path) {
+      const base = `https://api.hevyapp.com/v1${path}`;
+      const proxy = (state.api.corsProxy || '').trim();
+      if (!proxy) return base;
+      return (proxy.endsWith('?') || proxy.endsWith('=')) ? `${proxy}${encodeURIComponent(base)}` : `${proxy}${base}`;
+    }
+
+    function norm(str) {
+      return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    async function testHevyConnection() {
+      state.api.key = document.getElementById('inputApiKey').value.trim();
+      state.api.corsProxy = document.getElementById('inputCorsProxy').value.trim();
+      saveState();
+
+      if (!state.api.key) {
+        showToast('Cole sua API Key do Hevy Pro primeiro.', 'warn');
+        return;
+      }
+
+      const logEl = document.getElementById('apiSyncLog');
+      logEl.textContent = 'Testando conexão com a API do Hevy...';
+      try {
+        const res = await fetch(buildApiUrl('/exercise_templates?page=1&pageSize=1'), {
+          headers: { 'accept': 'application/json', 'api-key': state.api.key }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        logEl.textContent = 'Conexão OK! Agora clique em "Sincronizar Biblioteca Hevy".';
+        showToast('Conexão com Hevy Pro OK!', 'ok');
+      } catch (err) {
+        logEl.textContent = `Falha na conexão (${err.message}). Se o navegador bloqueou por CORS, use o campo Proxy CORS.`;
+        showToast('Erro de conexão/CORS.', 'danger');
+      }
+    }
+
+    async function syncHevyLibrary() {
+      state.api.key = document.getElementById('inputApiKey').value.trim();
+      state.api.corsProxy = document.getElementById('inputCorsProxy').value.trim();
+      saveState();
+
+      if (!state.api.key) {
+        showToast('Cole sua API Key do Hevy Pro primeiro.', 'warn');
+        return;
+      }
+
+      const btn = document.getElementById('btnSyncHevy');
+      const logEl = document.getElementById('apiSyncLog');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando...';
+
+      try {
+        let page = 1;
+        let pageCount = 1;
+        const templates = [];
+        while (page <= pageCount && page <= 15) {
+          const res = await fetch(buildApiUrl(`/exercise_templates?page=${page}&pageSize=100`), {
+            headers: { 'accept': 'application/json', 'api-key': state.api.key }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          templates.push(...(data.exercise_templates || []));
+          pageCount = data.page_count || 1;
+          logEl.textContent = `Lendo página ${page}/${pageCount} (${templates.length} exercícios)...`;
+          page++;
+        }
+
+        const normTemplates = templates.map(t => ({ id: t.id, title: norm(t.title) }));
+        const newMap = {};
+        Object.values(EXERCISES).forEach(ex => {
+          const targets = [norm(ex.enMatch), norm(ex.ptName)];
+          let found = normTemplates.find(t => targets.includes(t.title));
+          if (!found) {
+            found = normTemplates.find(t => targets.some(tg => tg.length > 4 && (t.title.includes(tg) || tg.includes(t.title))));
+          }
+          if (found) newMap[ex.id] = found.id;
+        });
+
+        state.api.templateMap = newMap;
+        state.api.lastSync = new Date().toLocaleString('pt-BR');
+        saveState();
+        renderHeaderStatus();
+        renderApiTab();
+        showToast(`Sincronizado: ${Object.keys(newMap).length}/${Object.keys(EXERCISES).length} mapeados!`, 'ok');
+      } catch (err) {
+        logEl.textContent = `Erro ao sincronizar (${err.message}). Se houver bloqueio de CORS, use o campo Proxy CORS.`;
+        showToast('Erro ao sincronizar biblioteca.', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sincronizar Biblioteca Hevy';
+      }
+    }
+
+    async function sendWorkoutToHevy(workout, btnEl) {
+      if (!state.api.key) {
+        copyToClipboard(formatWorkoutText(workout));
+        showToast('Sem API Key: treino copiado! Configure a chave na aba Hevy API.', 'warn');
+        return;
+      }
+
+      const mappedExercises = workout.exercises.filter(ex => state.api.templateMap[ex.id]);
+      if (mappedExercises.length === 0) {
+        showToast('Sincronize a biblioteca na aba Hevy API antes de enviar.', 'warn');
+        switchTab('api');
+        return;
+      }
+
+      const payload = {
+        routine: {
+          title: `FORT — ${workout.dayShort} ${workout.title}`,
+          folder_id: null,
+          notes: `${workout.mode.badge}: ${workout.mode.note}`,
+          exercises: mappedExercises.map(ex => ({
+            exercise_template_id: state.api.templateMap[ex.id],
+            superset_id: null,
+            rest_seconds: ex.rest,
+            notes: `Alvo: ${ex.isTimed ? '40s' : ex.reps + ' reps'} @ RPE ${ex.rpe}. ${ex.science}`,
+            sets: Array.from({ length: ex.sets }, () => ({
+              type: 'normal',
+              weight_kg: null,
+              reps: ex.isTimed ? null : ex.repsNum,
+              duration_seconds: ex.isTimed ? 40 : null
+            }))
+          }))
+        }
+      };
+
+      const prevText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = 'Enviando...';
+
+      try {
+        const res = await fetch(buildApiUrl('/routines'), {
+          method: 'POST',
+          headers: {
+            'accept': 'application/json',
+            'content-type': 'application/json',
+            'api-key': state.api.key
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(`Rotina "FORT — ${workout.dayShort}" enviada para o Hevy!`, 'ok');
+      } catch (err) {
+        copyToClipboard(formatWorkoutText(workout));
+        showToast(`Falha CORS/API (${err.message}). Treino copiado como fallback!`, 'danger');
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = prevText;
+      }
+    }
+
+    /*************************************************************************
+     * 7. UTILITÁRIOS E EVENTOS
+     *************************************************************************/
+    function formatWorkoutText(w) {
+      const lines = [`🏋️ FORT — ${w.dayName.toUpperCase()} · ${w.title}`, `📌 ${w.mode.badge}: ${w.mode.note}`, ''];
+      w.exercises.forEach((ex, i) => {
+        const reps = ex.isTimed ? '40s' : `${ex.reps} reps`;
+        lines.push(`${i + 1}. ${ex.ptName} [${ex.tag}] — ${ex.sets}×${reps} | RPE ${ex.rpe} | ${ex.rest}s`);
+      });
+      return lines.join('\n');
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const map = {
+        ok: 'bg-card border-ok text-ok',
+        warn: 'bg-card border-warn text-warn',
+        danger: 'bg-card border-danger text-danger',
+        info: 'bg-card border-accent text-accent'
+      };
+      el.className = `absolute bottom-20 left-3 right-3 z-50 px-3.5 py-2.5 rounded-xl border text-xs font-bold shadow-2xl text-center ${map[type] || map.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('headerApiBtn').addEventListener('click', () => switchTab('api'));
+
+    document.getElementById('toggleDeload').addEventListener('change', (e) => {
+      state.deload = e.target.checked;
+      saveState();
+      renderPlanTab();
+    });
+
+    document.getElementById('toggleHardDays').addEventListener('change', (e) => {
+      state.hardDaysHard = e.target.checked;
+      saveState();
+      renderPlanTab();
+    });
+
+    document.getElementById('btnResetPreset').addEventListener('click', () => {
+      const apiBackup = state.api;
+      state = getDefaultState();
+      state.api = apiBackup;
+      generateWeeklyWorkouts();
+      renderPlanTab();
+      renderHeaderStatus();
+      showToast('Semana restaurada para o padrão.', 'info');
+    });
+
+    document.getElementById('btnGenerateWorkouts').addEventListener('click', () => {
+      generateWeeklyWorkouts();
+      renderHeaderStatus();
+      if (state.generatedWorkouts.length === 0) {
+        showToast('Marque ao menos 1 dia de academia para gerar treinos.', 'warn');
+        return;
+      }
+      showToast(`⚡ ${state.generatedWorkouts.length} treinos gerados (${VOLUMES[state.volume].name})!`, 'ok');
+      switchTab('treinos');
+    });
+
+    document.getElementById('btnCloseAddModal').addEventListener('click', closeAddExerciseModal);
+    document.getElementById('addExSearch').addEventListener('input', renderAddModalList);
+    document.getElementById('btnTestApi').addEventListener('click', testHevyConnection);
+    document.getElementById('btnSyncHevy').addEventListener('click', syncHevyLibrary);
+
+    // Inicialização
+    if (!state.generatedWorkouts || state.generatedWorkouts.length === 0) {
+      generateWeeklyWorkouts();
+    }
+    renderPlanTab();
+    renderHeaderStatus();
+    switchTab(state.activeTab || 'planejar');
+  </script>
+</body>
+</html>
